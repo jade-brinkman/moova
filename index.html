@@ -21,8 +21,11 @@
       { id: "activites", color: "ocean" }, { id: "nourriture", color: "coral" },
       { id: "argent", color: "ocean" }, { id: "communautes", color: "coral" }
     ];
-    const navLabel = (id) => L(NAV.find((n) => n.id === id).label);
-    const navHref = (id) => NAV.find((n) => n.id === id).href;
+    // Recherche dans le menu principal ET dans les sous-menus (ex. « checklist » est dans « Plus »)
+    const FLAT_NAV = NAV.flatMap((n) => [n, ...(n.children || [])]);
+    const navItem = (id) => FLAT_NAV.find((n) => n.id === id);
+    const navLabel = (id) => L(navItem(id).label);
+    const navHref = (id) => navItem(id).href;
     const tile = (id, color) => `<a class="tile" href="${navHref(id)}"><div class="ph ph-${color}" aria-hidden="true"></div><div class="tile-shade"></div>
       <div class="tile-body"><strong>${esc(navLabel(id))}</strong></div></a>`;
 

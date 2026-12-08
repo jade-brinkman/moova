@@ -17,15 +17,16 @@
   <script src="shared.js"></script>
   <script>
     const TILES = [
-      { id: "logement", color: "ocean", f: "logement" }, { id: "travail", color: "coral", f: "travail" },
-      { id: "activites", color: "ocean", f: "activites.html" }, { id: "nourriture", color: "coral", f: "nourriture" },
-      { id: "argent", color: "ocean", f: "argent" }, { id: "communautes", color: "coral", f: "communautes" }
+      { id: "logement", color: "ocean" }, { id: "travail", color: "coral" },
+      { id: "activites", color: "ocean" }, { id: "nourriture", color: "coral" },
+      { id: "argent", color: "ocean" }, { id: "communautes", color: "coral" }
     ];
     const navLabel = (id) => L(NAV.find((n) => n.id === id).label);
     const navHref = (id) => NAV.find((n) => n.id === id).href;
+    const tile = (id, color) => `<a class="tile" href="${navHref(id)}"><div class="ph ph-${color}" aria-hidden="true"></div><div class="tile-shade"></div>
+      <div class="tile-body"><strong>${esc(navLabel(id))}</strong></div></a>`;
+
     function renderHome() {
-      const tile = (id, color) => `<a class="tile" href="${navHref(id)}"><div class="ph ph-${color}" aria-hidden="true"></div><div class="tile-shade"></div>
-        <div class="tile-body"><strong>${esc(navLabel(id))}</strong></div></a>`;
       $("main").innerHTML = `
         <section class="hero" id="top"><div class="wrap">
           <span class="eyebrow">${esc(T("hero_eyebrow"))}</span>
@@ -38,8 +39,8 @@
         </div></section>
         <section class="wrap">
           <div class="tiles2">
-            <a class="tile2 t-coral" href="rubrique.html?p=demarches"><div><strong>${esc(navLabel("demarches"))}</strong><small>TFN, Medicare</small></div><span aria-hidden="true">→</span></a>
-            <a class="tile2 t-blue" href="rubrique.html?p=transports"><div><strong>${esc(navLabel("transports"))}</strong><small>Opal, vélo, trottinette</small></div><span aria-hidden="true">→</span></a>
+            <a class="tile2 t-coral" href="rubrique.html?p=demarches"><div><strong>${esc(navLabel("demarches"))}</strong><small>Visa, TFN, ABN, White Card, RSA</small></div><span aria-hidden="true">→</span></a>
+            <a class="tile2 t-blue" href="checklist.html"><div><strong>${esc(navLabel("checklist"))}</strong><small>${esc(T("ck_text"))}</small></div><span aria-hidden="true">→</span></a>
           </div>
           <h2 class="section-title">${esc(T("home_life"))}</h2>
           <div class="grid6">${TILES.map((t) => tile(t.id, t.color)).join("")}</div>
@@ -62,9 +63,8 @@
           </div>
         </section>`;
     }
-    function renderAll() { renderHome(); }
-    renderAll();
-    document.addEventListener("langchange", renderAll);
+    renderHome();
+    document.addEventListener("langchange", () => { renderChrome(); renderHome(); });
   </script>
 </body>
 </html>

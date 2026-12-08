@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MOOVA · Checklist</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="checklist">
+  <div id="site-header"></div>
+  <main id="main">
+    <section class="hero-sm"><div class="wrap"><h1 data-i18n="ck_title"></h1><p data-i18n="ck_text"></p></div></section>
+    <section class="wrap pad">
+      <div class="ck-progress">
+        <div class="ck-meta"><strong data-i18n="ck_progress"></strong> <span id="ckCount"></span></div>
+        <div class="ck-bar"><div id="ckFill"></div></div>
+        <p id="ckDone" class="ck-done" hidden></p>
+        <button type="button" class="btn btn-ghost" id="ckReset" data-i18n="ck_reset"></button>
+      </div>
+      <ul id="ckList" class="ck-list"></ul>
+    </section>
+  </main>
+  <div id="site-footer"></div>
+  <script src="config.js"></script>
+  <script src="i18n.js"></script>
+  <script src="content.js"></script>
+  <script src="shared.js"></script>
+  <script>
+    const KEY = "moova-checklist";
+    const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
+    const write = (v) => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch {} };
+    let done = read();
+
+    function render() {
+      const total = CHECKLIST.length;
+      const count = CHECKLIST.filter((i) => done[i.id]).length;
+      $("ckCount").textContent = `${count} / ${total}`;
+      $("ckFill").style.width = `${Math.round((count / total) * 100)}%`;
+      $("ckDone").hidden = count !== total;
+      $("ckDone").textContent = T("ck_done");
+      $("ckList").innerHTML = CHECKLIST.map((i) => `
+        <li class="ck-item ${done[i.id] ? "is-done" : ""}">
+          <label>
+            <input type="checkbox" data-id="${esc(i.id)}" ${done[i.id] ? "checked" : ""}>
+            <span>${esc(L(i.label))}</span>
+          </label>
+          ${i.link ? `<a href="${esc(i.link)}" target="_blank" rel="noopener">→</a>` : ""}
+        </li>`).join("");
+    }
+
+    $("ckList").addEventListener("change", (e) => {
+      if (e.target.matches("input[type=checkbox]")) {
+        done[e.target.dataset.id] = e.target.checked;
+        write(done);
+        render();
+      }
+    });
+    $("ckReset").addEventListener("click", () => { done = {}; write(done); render(); });
+
+    const applyI18n = () => {
+      renderChrome();
+      document.querySelectorAll("[data-i18n]").forEach((el) => (el.textContent = T(el.dataset.i18n)));
+      render();
+    };
+    document.addEventListener("langchange", applyI18n);
+    applyI18n();
+  </script>
+</body>
+</html>

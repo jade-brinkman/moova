@@ -2,13 +2,19 @@
 const sb = (window.supabase && /^https:\/\//.test(SUPABASE_URL) && !SUPABASE_URL.includes("VOTRE-PROJET"))
   ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
+const LANGS = [
+  { code: "fr", name: "Français" }, { code: "en", name: "English" }, { code: "es", name: "Español" },
+  { code: "zh", name: "中文" }, { code: "ja", name: "日本語" }, { code: "it", name: "Italiano" }, { code: "de", name: "Deutsch" }
+];
 let lang = localStorage.getItem("moova-lang") || "fr";
+if (!LANGS.some((l) => l.code === lang)) lang = "fr";
 document.documentElement.lang = lang;
 const T = (k) => (UI[lang] && UI[lang][k]) || UI.fr[k] || k;
-const L = (o) => (o && (o[lang] || o.fr)) || "";
+// Repli : langue demandée, puis anglais, puis français
+const L = (o) => (o && (o[lang] || o.en || o.fr)) || "";
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const LOCALE = { fr: "fr-FR", en: "en-AU", es: "es-ES" };
+const LOCALE = { fr: "fr-FR", en: "en-AU", es: "es-ES", zh: "zh-CN", ja: "ja-JP", it: "it-IT", de: "de-DE" };
 const fmtDate = (d) => new Date(d + "T00:00:00").toLocaleDateString(LOCALE[lang], { day: "numeric", month: "long", year: "numeric" });
 
 function setLang(l) {
@@ -18,9 +24,9 @@ function setLang(l) {
   renderChrome();
   document.dispatchEvent(new Event("langchange"));
 }
-document.addEventListener("click", (e) => {
-  const b = e.target.closest("[data-lang]");
-  if (b) setLang(b.dataset.lang);
+// Sélecteur de langue (menu déroulant, adapté à 7 langues)
+document.addEventListener("change", (e) => {
+  if (e.target.classList && e.target.classList.contains("lang-sel")) setLang(e.target.value);
 });
 
 function renderChrome() {
@@ -31,9 +37,9 @@ function renderChrome() {
     <header class="site-header"><div class="wrap head">
       <a href="index.html" class="logo">MOOVA</a>
       <nav class="nav" aria-label="Navigation">${links}</nav>
-      <div class="langs" role="group" aria-label="Language">
-        ${["fr", "en", "es"].map((l) => `<button type="button" data-lang="${l}" class="lang-btn ${l === lang ? "active" : ""}">${l.toUpperCase()}</button>`).join("")}
-      </div>
+      <select class="lang-sel" aria-label="Language">
+        ${LANGS.map((l) => `<option value="${l.code}" ${l.code === lang ? "selected" : ""}>${esc(l.name)}</option>`).join("")}
+      </select>
     </div></header>`;
   const f = $("site-footer");
   if (f) f.innerHTML = `
@@ -42,6 +48,7 @@ function renderChrome() {
       <div><h4>${esc(T("footer_links"))}</h4>
         <a href="contact.html">${esc(T("contact"))}</a>
         <a href="index.html#newsletter">${esc(T("newsletter"))}</a>
+        <a href="checklist.html">${esc(T("ck_title"))}</a>
         <a href="#" data-soon>${esc(T("about"))}</a>
         <a href="#" data-soon>${esc(T("privacy"))}</a>
         <a href="#" data-soon>${esc(T("legal"))}</a>
@@ -66,9 +73,10 @@ function card(c, color) {
     : c.link === "newsletter"
       ? `<a class="btn btn-primary" href="index.html#newsletter">${esc(L(c.label))}</a>`
       : `<a class="btn btn-primary" href="${esc(c.link)}" target="_blank" rel="noopener">${esc(L(c.label))}</a>`;
+  const ref = c.referral ? `<small class="ref-note">${esc(T("referral_note"))}</small>` : "";
   return `<li class="card ${c.highlight ? "card-hl" : ""}">
     <div class="${cls}" aria-hidden="true"></div>
-    <div class="card-body"><h3>${esc(L(c.title))}</h3><p>${esc(L(c.text))}</p>${btn}</div>
+    <div class="card-body"><h3>${esc(L(c.title))}</h3><p>${esc(L(c.text))}</p>${btn}${ref}</div>
   </li>`;
 }
 

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MOOVA</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="rubrique">
+  <div id="site-header"></div>
+  <main id="main"></main>
+  <div id="site-footer"></div>
+  <script src="config.js"></script>
+  <script src="i18n.js"></script>
+  <script src="content.js"></script>
+  <script src="shared.js"></script>
+  <script>
+    const refresh = () => { renderChrome(); renderRubrique(); };
+    refresh();
+    document.addEventListener("langchange", refresh);
+  </script>
+</body>
+</html>

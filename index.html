@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MOOVA</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="home">
+  <div id="site-header"></div>
+  <main id="main"></main>
+  <div id="site-footer"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="i18n.js"></script>
+  <script src="content.js"></script>
+  <script src="shared.js"></script>
+  <script>
+    const TILES = [
+      { id: "logement", color: "ocean", f: "logement" }, { id: "travail", color: "coral", f: "travail" },
+      { id: "activites", color: "ocean", f: "activites.html" }, { id: "nourriture", color: "coral", f: "nourriture" },
+      { id: "argent", color: "ocean", f: "argent" }, { id: "communautes", color: "coral", f: "communautes" }
+    ];
+    const navLabel = (id) => L(NAV.find((n) => n.id === id).label);
+    const navHref = (id) => NAV.find((n) => n.id === id).href;
+    function renderHome() {
+      const tile = (id, color) => `<a class="tile" href="${navHref(id)}"><div class="ph ph-${color}" aria-hidden="true"></div><div class="tile-shade"></div>
+        <div class="tile-body"><strong>${esc(navLabel(id))}</strong></div></a>`;
+      $("main").innerHTML = `
+        <section class="hero" id="top"><div class="wrap">
+          <span class="eyebrow">${esc(T("hero_eyebrow"))}</span>
+          <h1>${esc(T("hero_title"))}</h1>
+          <p>${esc(T("hero_text"))}</p>
+          <div class="hero-actions">
+            <a class="btn btn-cta" href="activites.html">${esc(T("hero_cta1"))}</a>
+            <a class="btn btn-ghost" href="rubrique.html?p=demarches">${esc(T("hero_cta2"))}</a>
+          </div>
+        </div></section>
+        <section class="wrap">
+          <div class="tiles2">
+            <a class="tile2 t-coral" href="rubrique.html?p=demarches"><div><strong>${esc(navLabel("demarches"))}</strong><small>TFN, Medicare</small></div><span aria-hidden="true">→</span></a>
+            <a class="tile2 t-blue" href="rubrique.html?p=transports"><div><strong>${esc(navLabel("transports"))}</strong><small>Opal, vélo, trottinette</small></div><span aria-hidden="true">→</span></a>
+          </div>
+          <h2 class="section-title">${esc(T("home_life"))}</h2>
+          <div class="grid6">${TILES.map((t) => tile(t.id, t.color)).join("")}</div>
+          <div class="week">
+            <div><h2>${esc(T("home_week"))}</h2><p>${esc(T("home_week_text"))}</p>
+              <a class="btn btn-primary" href="activites.html">${esc(T("home_week_cta"))}</a></div>
+            <div><div class="ph ph-ocean"></div></div>
+          </div>
+        </section>
+        <section class="wrap" id="newsletter">
+          <div class="nl">
+            <h2>${esc(T("nl_title"))}</h2>
+            <form id="newsletterForm" class="nl-form">
+              <input type="text" name="first_name" required placeholder="${esc(T("nl_first"))}" aria-label="${esc(T("nl_first"))}">
+              <input type="email" name="email" required placeholder="${esc(T("nl_email"))}" aria-label="${esc(T("nl_email"))}">
+              <button class="btn btn-primary" type="submit">${esc(T("nl_btn"))}</button>
+              <label class="nl-consent"><input type="checkbox" name="consent" required> <span>${esc(T("nl_consent"))}</span></label>
+              <p class="form-msg" id="newsletterMsg" aria-live="polite"></p>
+            </form>
+          </div>
+        </section>`;
+    }
+    function renderAll() { renderHome(); }
+    renderAll();
+    document.addEventListener("langchange", renderAll);
+  </script>
+</body>
+</html>

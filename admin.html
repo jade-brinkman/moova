@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MOOVA · Admin</title>
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="admin">
+  <div id="site-header"></div>
+  <main id="main">
+    <section class="hero-sm"><div class="wrap"><h1 data-i18n="admin_title"></h1></div></section>
+    <section class="wrap pad">
+      <div id="loginBox">
+        <form id="loginForm" class="stack-form">
+          <label><span data-i18n="contact_email"></span><input type="email" id="adminEmail" required></label>
+          <label><span data-i18n="password"></span><input type="password" id="adminPassword" required></label>
+          <button class="btn btn-primary" type="submit" data-i18n="login"></button>
+          <p class="form-msg" id="loginMsg" aria-live="polite"></p>
+        </form>
+      </div>
+      <div id="manageBox" hidden>
+        <div class="form-actions" style="justify-content:space-between;align-items:center">
+          <span id="adminWho" class="small"></span>
+          <button class="btn btn-ghost" id="logoutBtn" type="button" data-i18n="logout"></button>
+        </div>
+        <form id="activityForm" class="stack-form">
+          <input type="hidden" id="activityId">
+          <label><span data-i18n="f_title"></span><input type="text" id="aTitle" required></label>
+          <label><span data-i18n="f_desc"></span><textarea id="aDescription" rows="3"></textarea></label>
+          <label><span data-i18n="f_period"></span>
+            <select id="aPeriod" required><option value="jour" data-i18n="f_day"></option><option value="nuit" data-i18n="f_night"></option></select></label>
+          <label><span data-i18n="f_area"></span><input type="text" id="aArea"></label>
+          <label><span data-i18n="f_price"></span><input type="text" id="aPrice"></label>
+          <label><span data-i18n="f_date"></span><input type="date" id="aDate"></label>
+          <label><span data-i18n="f_image"></span><input type="url" id="aImage"></label>
+          <label><span data-i18n="f_booking"></span><input type="url" id="aBooking"></label>
+          <label><span data-i18n="f_promo"></span><input type="text" id="aPromo"></label>
+          <label><span data-i18n="f_organizer"></span><input type="url" id="aOrganizer"></label>
+          <div class="form-actions">
+            <button class="btn btn-primary" type="submit" id="saveBtn" data-i18n="publish"></button>
+            <button class="btn btn-ghost" type="button" id="cancelEdit" hidden data-i18n="cancel"></button>
+          </div>
+          <p class="form-msg" id="activityMsg" aria-live="polite"></p>
+        </form>
+        <h2 style="margin-top:36px" data-i18n="published"></h2>
+        <ul id="adminList" class="admin-list"></ul>
+      </div>
+    </section>
+  </main>
+  <div id="site-footer"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="i18n.js"></script>
+  <script src="content.js"></script>
+  <script src="shared.js"></script>
+  <script>
+    let activities = [];
+    const applyI18n = () => {
+      renderChrome();
+      document.querySelectorAll("[data-i18n]").forEach((el) => (el.textContent = T(el.dataset.i18n)));
+      renderList();
+    };
+    document.addEventListener("langchange", applyI18n);
+
+    function renderList() {
+      const ul = $("adminList");
+      if (!activities.length) { ul.innerHTML = `<li>${esc(T("none"))}</li>`; return; }
+      ul.innerHTML = activities.map((a) => `<li><span><strong>${esc(a.title)}</strong> · ${esc(a.period)}</span>
+        <span><button type="button" data-edit="${esc(a.id)}">${esc(T("edit"))}</button>
+        <button type="button" class="danger" data-delete="${esc(a.id)}">${esc(T("delete"))}</button></span></li>`).join("");
+    }
+    async function loadAll() {
+      if (!sb) return;
+      const { data } = await sb.from("activities").select("*").order("created_at", { ascending: false });
+      activities = data || [];
+      renderList();
+    }
+    async function showAdmin() {
+      const { data } = await sb.auth.getUser();
+      $("adminWho").textContent = `${T("admin_who")} ${data?.user?.email || ""}`;
+      $("loginBox").hidden = true; $("manageBox").hidden = false;
+      loadAll();
+    }
+    function resetForm() {
+      $("activityForm").reset(); $("activityId").value = "";
+      $("saveBtn").textContent = T("publish"); $("cancelEdit").hidden = true;
+    }
+    if (!sb) {
+      $("loginMsg").textContent = "Supabase non configuré : renseigne SUPABASE_URL dans config.js.";
+    } else {
+      sb.auth.getSession().then(({ data }) => { if (data.session) showAdmin(); });
+    }
+    $("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const { error } = await sb.auth.signInWithPassword({ email: $("adminEmail").value, password: $("adminPassword").value });
+      if (error) { $("loginMsg").textContent = T("login_error"); return; }
+      $("loginMsg").textContent = ""; showAdmin();
+    });
+    $("logoutBtn").addEventListener("click", async () => {
+      await sb.auth.signOut(); $("loginBox").hidden = false; $("manageBox").hidden = true; resetForm();
+    });
+    $("cancelEdit").addEventListener("click", resetForm);
+    $("activityForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = $("activityId").value;
+      const v = (x) => $(x).value.trim() || null;
+      const payload = {
+        title: $("aTitle").value.trim(), description: v("aDescription"), period: $("aPeriod").value,
+        area: v("aArea"), price: v("aPrice"), event_date: $("aDate").value || null, image_url: v("aImage"),
+        booking_url: v("aBooking"), promo_code: v("aPromo"), organizer_url: v("aOrganizer"),
+      };
+      const q = id ? sb.from("activities").update(payload).eq("id", id) : sb.from("activities").insert(payload);
+      const { error } = await q;
+      $("activityMsg").textContent = error ? T("save_error") : T("saved");
+      if (!error) { resetForm(); loadAll(); }
+    });
+    $("adminList").addEventListener("click", async (e) => {
+      const editId = e.target.dataset.edit, delId = e.target.dataset.delete;
+      if (editId) {
+        const a = activities.find((x) => x.id === editId); if (!a) return;
+        $("activityId").value = a.id; $("aTitle").value = a.title || ""; $("aDescription").value = a.description || "";
+        $("aPeriod").value = a.period || "jour"; $("aArea").value = a.area || ""; $("aPrice").value = a.price || "";
+        $("aDate").value = a.event_date || ""; $("aImage").value = a.image_url || ""; $("aBooking").value = a.booking_url || "";
+        $("aPromo").value = a.promo_code || ""; $("aOrganizer").value = a.organizer_url || "";
+        $("saveBtn").textContent = T("save"); $("cancelEdit").hidden = false;
+        $("activityForm").scrollIntoView({ behavior: "smooth" });
+      }
+      if (delId && (await askConfirm(T("confirm_delete")))) {
+        const { error } = await sb.from("activities").delete().eq("id", delId);
+        $("activityMsg").textContent = error ? T("save_error") : T("deleted");
+        if (!error) loadAll();
+      }
+    });
+    applyI18n();
+  </script>
+</body>
+</html>

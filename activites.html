@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MOOVA · Activités</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="activites">
+  <div id="site-header"></div>
+  <main id="main">
+    <section class="hero-sm"><div class="wrap"><h1 data-i18n="act_title"></h1><p data-i18n="act_text"></p></div></section>
+    <section class="wrap pad">
+      <div id="demoBanner" class="demo" hidden></div>
+      <div class="filters">
+        <input type="search" id="searchInput" data-i18n-ph="act_search" aria-label="Recherche">
+        <select id="periodFilter" aria-label="Moment">
+          <option value="" data-i18n="act_all_period"></option>
+          <option value="jour" data-i18n="act_day"></option>
+          <option value="nuit" data-i18n="act_night"></option>
+        </select>
+        <select id="priceFilter" aria-label="Prix">
+          <option value="" data-i18n="act_all_price"></option>
+          <option value="gratuit" data-i18n="act_free"></option>
+          <option value="payant" data-i18n="act_paid"></option>
+        </select>
+      </div>
+      <ul id="activitiesList" class="cards" aria-live="polite"></ul>
+    </section>
+  </main>
+  <div id="site-footer"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="i18n.js"></script>
+  <script src="content.js"></script>
+  <script src="shared.js"></script>
+  <script>
+    let state = { list: [], demo: false, error: false };
+    const isFree = (p) => /gratuit|free|gratis/i.test(p || "");
+    const today = new Date().toISOString().slice(0, 10);
+
+    function render() {
+      const list = $("activitiesList");
+      $("demoBanner").hidden = !state.demo;
+      $("demoBanner").textContent = T("demo_banner");
+      if (state.error) { list.innerHTML = `<li class="empty">${esc(T("act_error"))}</li>`; return; }
+      const q = $("searchInput").value.trim().toLowerCase();
+      const period = $("periodFilter").value, price = $("priceFilter").value;
+      const items = state.list.filter((a) => {
+        if (a.event_date && a.event_date < today) return false; // dates passées masquées
+        if (q && !`${a.title} ${a.description || ""} ${a.area || ""}`.toLowerCase().includes(q)) return false;
+        if (period && a.period !== period) return false;
+        if (price === "gratuit" && !isFree(a.price)) return false;
+        if (price === "payant" && isFree(a.price)) return false;
+        return true;
+      });
+      if (!items.length) { list.innerHTML = `<li class="empty">${esc(T("act_empty"))}</li>`; return; }
+      list.innerHTML = items.map((a) => {
+        const per = a.period === "nuit" ? T("act_night") : T("act_day");
+        const meta = [a.area, a.price, a.event_date ? fmtDate(a.event_date) : ""].filter(Boolean).map(esc).join(" · ");
+        return `<li class="card">
+          <div class="ph ph-${a.period === "nuit" ? "ocean" : "coral"}" aria-hidden="true"></div>
+          <div class="card-body">
+            <span class="tag">${esc(per)}</span>
+            <h3>${esc(a.title)}</h3>
+            ${meta ? `<p class="small">${meta}</p>` : ""}
+            ${a.description ? `<p>${esc(a.description)}</p>` : ""}
+            ${a.promo_code ? `<div class="promo">${esc(T("promo"))} : <strong>${esc(a.promo_code)}</strong></div>` : ""}
+            ${a.booking_url ? `<a class="btn btn-primary" href="${esc(a.booking_url)}" target="_blank" rel="noopener">${esc(T("book"))}</a>` : `<button class="btn btn-soon" disabled>${esc(T("soon"))}</button>`}
+            ${a.organizer_url ? `<a href="${esc(a.organizer_url)}" target="_blank" rel="noopener">${esc(T("organizer"))}</a>` : ""}
+          </div>
+        </li>`;
+      }).join("");
+    }
+
+    async function load() {
+      const r = await fetchActivities();
+      state = { list: r.data, demo: r.demo, error: false };
+      render();
+    }
+    ["searchInput", "periodFilter", "priceFilter"].forEach((id) => {
+      $(id).addEventListener("input", render);
+      $(id).addEventListener("change", render);
+    });
+    document.querySelectorAll("[data-i18n]").forEach(() => {});
+    const applyI18n = () => { renderChrome(); document.querySelectorAll("[data-i18n]").forEach((el) => (el.textContent = T(el.dataset.i18n))); document.querySelectorAll("[data-i18n-ph]").forEach((el) => (el.placeholder = T(el.dataset.i18nPh))); render(); };
+    document.addEventListener("langchange", applyI18n);
+    applyI18n();
+    load();
+  </script>
+</body>
+</html>

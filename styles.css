@@ -136,3 +136,20 @@ label { display:grid; gap:6px; font-weight:600; font-size:.92rem; }
 .ck-item input[type=checkbox] { width:20px; height:20px; accent-color:var(--ocean); }
 .ck-item.is-done span { text-decoration:line-through; color:var(--muted); }
 .ck-item a { text-decoration:none; font-weight:700; }
+
+/* Menu principal : une ligne courte, sous-menus déroulants */
+.nav { overflow:visible; flex-wrap:wrap; gap:6px 14px; align-items:center; }
+.dd { position:relative; }
+.dd summary { list-style:none; cursor:pointer; color:var(--white); font-size:.92rem; white-space:nowrap; display:flex; gap:4px; align-items:center; opacity:.9; }
+.dd summary::-webkit-details-marker { display:none; }
+.dd summary:hover, .dd[open] summary { opacity:1; text-decoration:underline; text-underline-offset:4px; }
+.dd-caret { font-size:.75rem; }
+.dd-menu { position:absolute; top:calc(100% + 10px); left:0; background:var(--white); border-radius:12px; padding:8px; min-width:200px; display:grid; box-shadow:0 10px 30px rgba(14,77,100,.2); z-index:20; }
+.dd-menu a { color:var(--ocean); text-decoration:none; padding:8px 12px; border-radius:8px; white-space:nowrap; font-size:.92rem; opacity:1; }
+.dd-menu a:hover { background:var(--sand); }
+.dd-menu a.current { font-weight:700; background:var(--sand); }
+.dd-main.current { text-decoration:underline; text-underline-offset:4px; }
+
+/* Sections sans chevauchement (page Activités) */
+.tiles2.flat { margin:0; }
+.sub-head { margin:50px 0 16px; }

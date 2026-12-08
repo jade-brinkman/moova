@@ -31,7 +31,13 @@ document.addEventListener("change", (e) => {
 
 function renderChrome() {
   const page = document.body.dataset.page || "";
-  const links = NAV.map((i) => `<a href="${i.href}" class="${i.id === page ? "current" : ""}">${esc(L(i.label))}</a>`).join("");
+  const links = NAV.map((i) => {
+    if (!i.children) return `<a href="${i.href}" class="${i.id === page ? "current" : ""}">${esc(L(i.label))}</a>`;
+    const kids = i.children.map((c) => `<a href="${c.href}" class="${c.id === page ? "current" : ""}">${esc(L(c.label))}</a>`).join("");
+    const parentCurrent = i.id === page || i.children.some((c) => c.id === page);
+    const head = `<span class="dd-main ${parentCurrent ? "current" : ""}">${esc(L(i.label))}</span>`;
+    return `<details class="dd"><summary>${head}<span class="dd-caret" aria-hidden="true">▾</span></summary><div class="dd-menu">${i.href ? `<a href="${i.href}">${esc(L(i.label))}</a>` : ""}${kids}</div></details>`;
+  }).join("");
   const h = $("site-header");
   if (h) h.innerHTML = `
     <header class="site-header"><div class="wrap head">

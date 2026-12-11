@@ -2,8 +2,8 @@
 const UI = {
   fr: {
     brand_tag: "Move. Meet. Discover.", discover: "Découvrir Sydney", home: "Accueil",
-    hero_eyebrow: "Sydney, Australie", hero_title: "Nouveau à Sydney ?",
-    hero_text: "Tous les bons plans et les infos utiles pour bien démarrer ta vie ici.",
+    hero_eyebrow: "Sydney, Australie", hero_title: "Ta vie à Sydney, en mieux",
+    hero_text: "Bons plans, activités, jobs et communauté pour les étudiants internationaux.",
     hero_cta1: "Explorer les activités", hero_cta2: "Les démarches essentielles",
     home_essentials: "Tes premiers essentiels", home_life: "La vie à Sydney commence ici",
     home_week: "À faire cette semaine", home_week_text: "Une sélection d'activités à Sydney pour profiter à fond de ton séjour.",
@@ -38,8 +38,8 @@ const UI = {
   },
   en: {
     brand_tag: "Move. Meet. Discover.", discover: "Discover Sydney", home: "Home",
-    hero_eyebrow: "Sydney, Australia", hero_title: "New to Sydney?",
-    hero_text: "All the best deals and useful info to get your new life here off to a good start.",
+    hero_eyebrow: "Sydney, Australia", hero_title: "Your life in Sydney, made better",
+    hero_text: "Deals, activities, jobs and community for international students.",
     hero_cta1: "Explore activities", hero_cta2: "Essential admin",
     home_essentials: "Your first essentials", home_life: "Life in Sydney starts here",
     home_week: "Things to do this week", home_week_text: "A selection of activities in Sydney to make the most of your stay.",

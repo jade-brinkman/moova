@@ -89,7 +89,7 @@
         const n = NAV.find((x) => x.id === "activites").children.find((c) => c.id === id);
         return `<a class="tile2 t-${color}" href="${n.href}"><div><strong>${esc(L(n.label))}</strong><small>${esc(L(sub))}</small></div><span aria-hidden="true">→</span></a>`;
       };
-      $("moreTiles").innerHTML = tile("roadtrip", "blue", EXTRA.roadSub) + tile("gems", "coral", EXTRA.gemsSub) + tile("friperies", "coral", EXTRA.friSub);
+      $("moreTiles").innerHTML = tile("friperies", "coral", EXTRA.friSub);
     }
 
     async function load() {
